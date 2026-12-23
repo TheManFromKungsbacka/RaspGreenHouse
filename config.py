@@ -132,8 +132,15 @@ CAMERA_RESOLUTION = (1920, 1080)
 # Grow light: herbs need roughly 12-16 hours of light a day. In autumn and
 # winter the daylight here is much shorter, so the lamp supplies the rest.
 # 14 hours (06:00-20:00) suits both basil and the hardier herbs.
-LIGHT_ON_TIME = "06:00"
+LIGHT_ON_TIME = "09:02"
 LIGHT_OFF_TIME = "20:00"
+
+# Quiet hours: light, fan and watering are all kept OFF in this window, no
+# matter what the schedule or the temperature says (the window crosses
+# midnight: 23:00 in the evening until 09:00 in the morning). Manual commands
+# from the web page are still obeyed.
+QUIET_START = "23:00"
+QUIET_END = "09:00"
 
 # Fan for cooling: herbs do best at about 18-27 C during the day. Above
 # FAN_ON_TEMP the fan runs until the temperature falls to FAN_OFF_TEMP. The gap
@@ -154,7 +161,7 @@ TEMP_LOW_WARNING = 10.0
 # waterings; with the weak new pump, 20 s every morning was chosen instead.
 # Adjust WATER_SECONDS after measuring how much water the pump gives
 # (must be between PUMP_MIN_SECONDS and PUMP_MAX_SECONDS).
-WATER_TIME = "07:30"
+WATER_TIME = "09:00"
 WATER_EVERY_DAYS = 1
 WATER_SECONDS = 12
 

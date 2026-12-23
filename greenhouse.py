@@ -276,11 +276,18 @@ def apply_override(name, override):
 # The decisions, one function per device
 # ---------------------------------------------------------------------------
 
+def in_quiet_hours(now):
+    """True during the quiet hours (QUIET_START-QUIET_END): nothing runs by itself."""
+    return in_daily_window(now, config.QUIET_START, config.QUIET_END)
+
+
 def control_light(now, overrides):
     if apply_override("light", overrides.get("light")):
         return
     on = in_daily_window(now, config.LIGHT_ON_TIME, config.LIGHT_OFF_TIME)
     reason = "schedule {}-{}".format(config.LIGHT_ON_TIME, config.LIGHT_OFF_TIME)
+    if in_quiet_hours(now):
+        on, reason = False, "quiet hours {}-{}".format(config.QUIET_START, config.QUIET_END)
     set_device("light", on, reason)
     output_info["light"] = {"mode": "auto", "reason": reason, "until": None}
 
@@ -313,7 +320,10 @@ def control_fan(now, temp, cooling, overrides):
     if apply_override("fan", overrides.get("fan")):
         return cooling
 
-    if cooling:
+    if in_quiet_hours(now):
+        # Quiet hours beat both cooling and air circulation.
+        on, reason = False, "quiet hours {}-{}".format(config.QUIET_START, config.QUIET_END)
+    elif cooling:
         on, reason = True, "too hot: {} C".format(temp)
     elif now.minute < config.FAN_CIRCULATE_MINUTES:
         on, reason = True, "air circulation, {} min every hour".format(config.FAN_CIRCULATE_MINUTES)
@@ -394,6 +404,8 @@ def handle_pump_request(now):
 
 
 def control_watering(now, state, moisture):
+    if in_quiet_hours(now):
+        return  # never water during the quiet hours, even after a late start
     if not is_water_day(now) or not job_is_due(now, config.WATER_TIME, state.get("last_watered")):
         return
     readings = ", ".join("{} {} %".format(n, p) for n, (raw, p) in moisture.items())
@@ -480,6 +492,7 @@ def write_status(now, started, temp, moisture, sensor_time, state):
         },
         "schedule": {
             "light": "{}-{}".format(config.LIGHT_ON_TIME, config.LIGHT_OFF_TIME),
+            "quiet_hours": "{}-{}".format(config.QUIET_START, config.QUIET_END),
             "fan_on_temp": config.FAN_ON_TEMP,
             "fan_off_temp": config.FAN_OFF_TEMP,
             "fan_circulate_minutes": config.FAN_CIRCULATE_MINUTES,
