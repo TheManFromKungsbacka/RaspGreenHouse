@@ -59,7 +59,7 @@ RELAY_ACTIVE_LOW = True
 # no matter what a script asks for. Protects against flooding if a bug or a
 # crash leaves the pump on. The new pump has a much lower capacity than the
 # old one, so 25 s is still a modest amount of water.
-PUMP_MAX_SECONDS = 25
+PUMP_MAX_SECONDS = 30
 
 # The pump is never run for less than this. The new pump is weak and needs
 # several seconds to prime and push water through the hose, so a shorter run
@@ -132,7 +132,7 @@ CAMERA_RESOLUTION = (1920, 1080)
 # Grow light: herbs need roughly 12-16 hours of light a day. In autumn and
 # winter the daylight here is much shorter, so the lamp supplies the rest.
 # 14 hours (06:00-20:00) suits both basil and the hardier herbs.
-LIGHT_ON_TIME = "09:02"
+LIGHT_ON_TIME = "10:00"
 LIGHT_OFF_TIME = "20:00"
 
 # Quiet hours: light, fan and watering are all kept OFF in this window, no
